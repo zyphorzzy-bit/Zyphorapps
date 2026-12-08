@@ -1,28 +1,12 @@
+
 {
-  "version": 4,
-  "globalOwner": "1533306874513068093",
+  "global": {
+    "maintenance": false,
+    "blacklist": [],
+    "statusMode": "auto",
+    "statusText": "Melhorando seu servidor"
+  },
   "guilds": {},
-  "blacklist": [],
-  "securityReviews": {},
-  "status": {
-    "enabled": true,
-    "type": "STREAMING",
-    "url": "https://www.twitch.tv/discord",
-    "activities": [
-      "ZYPhor"
-    ]
-  },
-  "central": {
-    "logs": null,
-    "support": null,
-    "feedback": null
-  },
-  "statistics": {
-    "tickets": 0,
-    "messages": 0,
-    "warnings": 0,
-    "posts": 0,
-    "aiMessages": 0
-  },
-  "feedbacks": {}
+  "users": {},
+  "version": 5
 }
