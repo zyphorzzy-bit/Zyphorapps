@@ -1,36 +1,36 @@
 
 {
   "version": 3,
-  "ownerId": "1533306874513068093",
+  "globalOwner": "1533306874513068093",
   "guilds": {},
-  "global": {
-    "blacklist": {},
-    "securityReviews": {},
-    "status": {
-      "enabled": true,
-      "interval": 15000,
-      "type": "STREAMING",
-      "url": "https://www.twitch.tv/discord",
-      "activities": [
-        "ZYPhor",
-        "Tickets",
-        "Segurança",
-        "Comunidade",
-        "Instagram",
-        "Sistemas"
-      ],
-      "currentIndex": 0
-    },
-    "central": {
-      "guildId": null,
-      "logChannelId": null
-    }
+  "globalBlacklist": {},
+  "securityReviews": {},
+  "status": {
+    "enabled": true,
+    "type": "STREAMING",
+    "text": "ZYPhor",
+    "url": "https://www.twitch.tv/discord",
+    "interval": 15000,
+    "activities": [
+      "ZYPhor",
+      "Sistemas",
+      "Tickets",
+      "Aplicativos"
+    ],
+    "index": 0
+  },
+  "central": {
+    "logs": null,
+    "support": null,
+    "feedback": null
   },
   "statistics": {
-    "totalTickets": 0,
-    "totalWarnings": 0,
-    "totalBlacklistEntries": 0,
-    "totalPosts": 0
+    "guilds": 0,
+    "users": 0,
+    "tickets": 0,
+    "messages": 0,
+    "warnings": 0,
+    "posts": 0
   },
   "feedbacks": {}
 }
