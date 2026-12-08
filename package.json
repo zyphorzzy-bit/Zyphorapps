@@ -1,17 +1,17 @@
+
 {
   "name": "zyphor-bot",
-  "version": "3.0.0",
-  "description": "ZYPhor Discord Bot 3.0",
+  "version": "5.0.0",
+  "description": "ZYPhor Bot",
   "main": "index.js",
-  "type": "commonjs",
   "scripts": {
     "start": "node index.js"
   },
   "engines": {
-    "node": ">=20.18.0"
+    "node": ">=20.0.0"
   },
   "dependencies": {
     "discord.js": "^14.25.1",
-    "groq-sdk": "^0.33.0"
+    "groq-sdk": "^0.37.0"
   }
 }
