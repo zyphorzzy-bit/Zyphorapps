@@ -1,23 +1,16 @@
-
 {
-  "version": 3,
+  "version": 4,
   "globalOwner": "1533306874513068093",
   "guilds": {},
-  "globalBlacklist": {},
+  "blacklist": [],
   "securityReviews": {},
   "status": {
     "enabled": true,
     "type": "STREAMING",
-    "text": "ZYPhor",
     "url": "https://www.twitch.tv/discord",
-    "interval": 15000,
     "activities": [
-      "ZYPhor",
-      "Sistemas",
-      "Tickets",
-      "Aplicativos"
-    ],
-    "index": 0
+      "ZYPhor"
+    ]
   },
   "central": {
     "logs": null,
@@ -25,12 +18,11 @@
     "feedback": null
   },
   "statistics": {
-    "guilds": 0,
-    "users": 0,
     "tickets": 0,
     "messages": 0,
     "warnings": 0,
-    "posts": 0
+    "posts": 0,
+    "aiMessages": 0
   },
   "feedbacks": {}
 }
