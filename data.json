@@ -1,1 +1,37 @@
 
+{
+  "version": 2,
+  "ownerId": "1533306874513068093",
+  "guilds": {},
+  "global": {
+    "blacklist": {},
+    "securityReviews": {},
+    "status": {
+      "enabled": true,
+      "interval": 15000,
+      "type": "STREAMING",
+      "url": "https://www.twitch.tv/discord",
+      "activities": [
+        "ZYPhor",
+        "Tickets",
+        "Segurança",
+        "Comunidade",
+        "Free Fire",
+        "Instagram",
+        "Sistemas"
+      ],
+      "currentIndex": 0
+    },
+    "central": {
+      "guildId": null,
+      "logChannelId": null
+    }
+  },
+  "statistics": {
+    "totalTickets": 0,
+    "totalWarnings": 0,
+    "totalBlacklistEntries": 0,
+    "totalPosts": 0
+  },
+  "feedbacks": {}
+}
