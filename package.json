@@ -2,7 +2,7 @@
 {
   "name": "zyphor-bot",
   "version": "2.0.0",
-  "description": "ZYPhor Bot - Sistemas de comunidade, segurança e atendimento",
+  "description": "ZYPhor Bot",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
