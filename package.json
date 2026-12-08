@@ -1,14 +1,14 @@
 
 {
   "name": "zyphor-bot",
-  "version": "2.0.0",
-  "description": "ZYPhor Bot - Sistemas de comunidade, segurança e atendimento",
+  "version": "3.0.0",
+  "description": "ZYPhor - Bot Discord com IA, tickets, segurança e sistemas automatizados.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
   },
   "engines": {
-    "node": ">=20.18.0"
+    "node": ">=20.0.0"
   },
   "dependencies": {
     "discord.js": "^14.25.1",
