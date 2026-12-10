@@ -5,9 +5,18 @@ const { saveData } = require("./config");
 const activeSessions = new Map();
 
 function getGuildData(client, guildId) {
+  if (!client.data.guilds) {
+    client.data.guilds = {};
+  }
+
+  if (!client.data.guilds[guildId]) {
+    client.data.guilds[guildId] = {};
+  }
+
   const guildData = client.data.guilds[guildId];
 
   if (!guildData.members) guildData.members = {};
+
   if (!guildData.voice) {
     guildData.voice = {
       enabled: true,
@@ -17,7 +26,10 @@ function getGuildData(client, guildId) {
     };
   }
 
-  if (!guildData.voice.sessions) guildData.voice.sessions = {};
+  if (!guildData.voice.sessions) {
+    guildData.voice.sessions = {};
+  }
+
   if (!Array.isArray(guildData.voice.history)) {
     guildData.voice.history = [];
   }
@@ -26,7 +38,11 @@ function getGuildData(client, guildId) {
 }
 
 function save(client) {
-  saveData(client.data);
+  try {
+    saveData(client.data);
+  } catch (error) {
+    console.error("[VOICE] Erro ao salvar dados:", error);
+  }
 }
 
 function getMemberData(guildData, userId) {
@@ -63,6 +79,8 @@ function sessionKey(guildId, userId) {
 }
 
 function startSession(client, member) {
+  if (!member?.guild || !member?.voice?.channel) return;
+
   const guildId = member.guild.id;
   const userId = member.id;
   const guildData = getGuildData(client, guildId);
@@ -127,7 +145,7 @@ function finishSession(client, guildId, userId, reason = "leave") {
 function restoreSessions(client) {
   const now = Date.now();
 
-  for (const [guildId, guildData] of Object.entries(client.data.guilds)) {
+  for (const [guildId, guildData] of Object.entries(client.data.guilds || {})) {
     if (!guildData.voice?.sessions) continue;
 
     for (const [userId, session] of Object.entries(guildData.voice.sessions)) {
@@ -192,7 +210,6 @@ async function handleVoiceStateUpdate(oldState, newState, client) {
     oldState.selfMute !== newState.selfMute ||
     oldState.selfDeaf !== newState.selfDeaf
   ) {
-    // Alterações de áudio não encerram a sessão.
     return;
   }
 }
