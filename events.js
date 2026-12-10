@@ -7,22 +7,33 @@ const ai = require("./ai");
 const verification = require("./verification");
 const instagram = require("./instagram");
 const booster = require("./booster");
-const antinuke = require("./antinuke");
-const antibot = require("./antibot");
+const giveaway = require("./giveaway");
+const tickets = require("./tickets");
+const partnerships = require("./partnerships");
+const announcements = require("./announcements");
+const vipVoice = require("./vipvoice");
 
 const registeredClients = new WeakSet();
 
-function safeRun(label, callback) {
+function safeRun(name, callback) {
   Promise.resolve()
     .then(callback)
     .catch(error => {
-      console.error(`[ZYPhor] Erro em ${label}:`, error);
+      console.error(`[ZYPhor] Erro em ${name}:`, error);
     });
 }
 
 function registerEvents(client) {
   if (registeredClients.has(client)) return;
   registeredClients.add(client);
+
+  // Sistemas que registram seus próprios eventos
+  voice.registerVoiceEvents(client);
+  booster.registerBooster(client);
+
+  if (typeof vipVoice.registerVipVoice === "function") {
+    vipVoice.registerVipVoice(client);
+  }
 
   client.once("ready", () => {
     console.log(`[ZYPhor] Online como ${client.user.tag}`);
@@ -33,16 +44,19 @@ function registerEvents(client) {
     }
   });
 
+  // Mensagens
   client.on("messageCreate", message => {
     if (message.author.bot) return;
 
-    safeRun("estatísticas de mensagens", async () => {
+    safeRun("mensagens", async () => {
       if (client.data.statistics) {
-        client.data.statistics.totalMessages++;
+        client.data.statistics.totalMessages =
+          (client.data.statistics.totalMessages || 0) + 1;
       }
 
       if (!message.guild) {
         await ai.handleAIDirectMessage(client, message);
+        await client.saveData();
         return;
       }
 
@@ -55,107 +69,92 @@ function registerEvents(client) {
     });
   });
 
+  // Entrada de membros
   client.on("guildMemberAdd", member => {
     safeRun("entrada de membro", async () => {
       await welcome.handleMemberJoin(member, client);
-      await booster.handleBoostStart(member, client);
-      await antibot.handleBotJoin(member, client);
       await logs.logMemberJoin(member);
     });
   });
 
+  // Saída de membros
   client.on("guildMemberRemove", member => {
     safeRun("saída de membro", async () => {
       await welcome.handleMemberLeave(member, client);
-      await booster.handleBoostEnd(member, client);
       await logs.logMemberLeave(member);
     });
   });
 
+  // Atualização de membros
   client.on("guildMemberUpdate", (oldMember, newMember) => {
     safeRun("atualização de membro", async () => {
       await logs.logGuildMemberUpdate(oldMember, newMember);
     });
   });
 
-  client.on("voiceStateUpdate", (oldState, newState) => {
-    safeRun("atualização de voz", async () => {
-      await ranking.handleVoiceStateUpdate(oldState, newState);
-      await voice.handleVoiceStateUpdate(oldState, newState);
-      await logs.logVoiceUpdate(oldState, newState);
-    });
-  });
-
+  // Mensagem apagada
   client.on("messageDelete", message => {
-    safeRun("registro de mensagem apagada", () =>
+    safeRun("mensagem apagada", () =>
       logs.logMessageDelete(message)
     );
   });
 
+  // Mensagem editada
   client.on("messageUpdate", (oldMessage, newMessage) => {
-    safeRun("registro de mensagem editada", () =>
+    safeRun("mensagem editada", () =>
       logs.logMessageUpdate(oldMessage, newMessage)
     );
   });
 
+  // Banimento
   client.on("guildBanAdd", ban => {
-    safeRun("registro de banimento", () =>
+    safeRun("banimento", () =>
       logs.logMemberBan(ban)
     );
   });
 
+  // Remoção de banimento
   client.on("guildBanRemove", ban => {
-    safeRun("registro de desbanimento", () =>
+    safeRun("remoção de banimento", () =>
       logs.logMemberUnban(ban)
     );
   });
 
+  // Alteração de cargo
   client.on("roleUpdate", (oldRole, newRole) => {
-    safeRun("registro de cargo", () =>
+    safeRun("atualização de cargo", () =>
       logs.logRoleUpdate(oldRole, newRole)
     );
   });
 
+  // Exclusão de canal
   client.on("channelDelete", channel => {
-    safeRun("registro de canal apagado", () =>
+    safeRun("canal apagado", () =>
       logs.logChannelDelete(channel)
     );
   });
 
-  client.on("voiceStateUpdate", (oldState, newState) => {
-    safeRun("salas VIP", async () => {
-      const vipVoice = require("./vipvoice");
-      await vipVoice.handleVoiceRoomState(oldState, newState, client);
-    });
-  });
-
+  // Interações dos módulos
   client.on("interactionCreate", interaction => {
-    safeRun("interações dos módulos", async () => {
-      const giveaway = require("./giveaway");
-      const tickets = require("./tickets");
-      const partnerships = require("./partnerships");
-      const announcements = require("./announcements");
-      const tell = require("./tell");
-      const usernames = require("./usernames");
-      const vipVoice = require("./vipvoice");
+    safeRun("interações", async () => {
+      if (interaction.isChatInputCommand()) return;
 
-      if (await giveaway.handleGiveawayInteraction(interaction, client)) return;
-      if (await tickets.handleTicketInteraction(interaction, client)) return;
-      if (await partnerships.handlePartnershipInteraction(interaction, client)) return;
-      if (await announcements.handleAnnouncementInteraction(interaction, client)) return;
+      const handlers = [
+        () => giveaway.handleGiveawayInteraction(interaction, client),
+        () => tickets.handleTicketInteraction(interaction, client),
+        () => partnerships.handlePartnershipInteraction(interaction, client),
+        () => announcements.handleAnnouncementInteraction(interaction, client),
+        () => verification.handleVerificationInteraction(interaction, client),
+        () => instagram.handleIGInteraction(interaction, client)
+      ];
 
-      if (typeof tell.handleInteraction === "function") {
-        if (await tell.handleInteraction(interaction, client)) return;
+      for (const handler of handlers) {
+        if (interaction.replied || interaction.deferred) return;
+
+        await handler();
+
+        if (interaction.replied || interaction.deferred) return;
       }
-
-      if (typeof usernames.handleInteraction === "function") {
-        if (await usernames.handleInteraction(interaction, client)) return;
-      }
-
-      if (await vipVoice.handleInteraction(interaction, client)) return;
-
-      await verification.handleVerificationInteraction(interaction, client);
-      await instagram.handleIGInteraction(interaction, client);
     });
   });
 
