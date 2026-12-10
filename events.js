@@ -1,17 +1,19 @@
 
 const ranking = require("./ranking");
-const voice = require("./voice");
 const welcome = require("./welcome");
 const logs = require("./logs");
 const ai = require("./ai");
 const verification = require("./verification");
 const instagram = require("./instagram");
+const voice = require("./voice");
 const booster = require("./booster");
 const giveaway = require("./giveaway");
 const tickets = require("./tickets");
 const partnerships = require("./partnerships");
 const announcements = require("./announcements");
 const vipVoice = require("./vipvoice");
+const tell = require("./tell");
+const usernames = require("./usernames");
 
 const registeredClients = new WeakSet();
 
@@ -27,13 +29,11 @@ function registerEvents(client) {
   if (registeredClients.has(client)) return;
   registeredClients.add(client);
 
-  // Sistemas que registram seus próprios eventos
   voice.registerVoiceEvents(client);
   booster.registerBooster(client);
-
-  if (typeof vipVoice.registerVipVoice === "function") {
-    vipVoice.registerVipVoice(client);
-  }
+  vipVoice.registerVipVoice(client);
+  tell.registerTell(client);
+  usernames.registerUsernames(client);
 
   client.once("ready", () => {
     console.log(`[ZYPhor] Online como ${client.user.tag}`);
@@ -44,15 +44,12 @@ function registerEvents(client) {
     }
   });
 
-  // Mensagens
   client.on("messageCreate", message => {
     if (message.author.bot) return;
 
     safeRun("mensagens", async () => {
-      if (client.data.statistics) {
-        client.data.statistics.totalMessages =
-          (client.data.statistics.totalMessages || 0) + 1;
-      }
+      client.data.statistics.totalMessages =
+        (client.data.statistics.totalMessages || 0) + 1;
 
       if (!message.guild) {
         await ai.handleAIDirectMessage(client, message);
@@ -62,81 +59,96 @@ function registerEvents(client) {
 
       await ranking.handleRankingMessage(client, message);
       await ai.handleAIMessage(client, message);
-      await verification.handleVerificationMessage(client, message);
-      await instagram.handleIGMessage(client, message);
+      await verification.handleVerificationMessage(
+        client,
+        message,
+        []
+      );
+
+      await instagram.handleIGMessage(message, client);
 
       await client.saveData();
     });
   });
 
-  // Entrada de membros
   client.on("guildMemberAdd", member => {
     safeRun("entrada de membro", async () => {
       await welcome.handleMemberJoin(member, client);
-      await logs.logMemberJoin(member);
+      await logs.logMemberJoin(client, member);
     });
   });
 
-  // Saída de membros
   client.on("guildMemberRemove", member => {
     safeRun("saída de membro", async () => {
       await welcome.handleMemberLeave(member, client);
-      await logs.logMemberLeave(member);
+      await logs.logMemberLeave(client, member);
     });
   });
 
-  // Atualização de membros
   client.on("guildMemberUpdate", (oldMember, newMember) => {
     safeRun("atualização de membro", async () => {
-      await logs.logGuildMemberUpdate(oldMember, newMember);
+      await logs.logGuildMemberUpdate(
+        client,
+        oldMember,
+        newMember
+      );
     });
   });
 
-  // Mensagem apagada
+  client.on("voiceStateUpdate", (oldState, newState) => {
+    safeRun("ranking de voz", async () => {
+      await ranking.handleVoiceStateUpdate(
+        client,
+        oldState,
+        newState
+      );
+
+      await logs.logVoiceUpdate(
+        client,
+        oldState,
+        newState
+      );
+    });
+  });
+
   client.on("messageDelete", message => {
     safeRun("mensagem apagada", () =>
-      logs.logMessageDelete(message)
+      logs.logMessageDelete(client, message)
     );
   });
 
-  // Mensagem editada
   client.on("messageUpdate", (oldMessage, newMessage) => {
     safeRun("mensagem editada", () =>
-      logs.logMessageUpdate(oldMessage, newMessage)
+      logs.logMessageUpdate(client, oldMessage, newMessage)
     );
   });
 
-  // Banimento
   client.on("guildBanAdd", ban => {
     safeRun("banimento", () =>
-      logs.logMemberBan(ban)
+      logs.logMemberBan(client, ban)
     );
   });
 
-  // Remoção de banimento
   client.on("guildBanRemove", ban => {
     safeRun("remoção de banimento", () =>
-      logs.logMemberUnban(ban)
+      logs.logMemberUnban(client, ban)
     );
   });
 
-  // Alteração de cargo
   client.on("roleUpdate", (oldRole, newRole) => {
     safeRun("atualização de cargo", () =>
-      logs.logRoleUpdate(oldRole, newRole)
+      logs.logRoleUpdate(client, oldRole, newRole)
     );
   });
 
-  // Exclusão de canal
   client.on("channelDelete", channel => {
     safeRun("canal apagado", () =>
-      logs.logChannelDelete(channel)
+      logs.logChannelDelete(client, channel)
     );
   });
 
-  // Interações dos módulos
   client.on("interactionCreate", interaction => {
-    safeRun("interações", async () => {
+    safeRun("interações dos módulos", async () => {
       if (interaction.isChatInputCommand()) return;
 
       const handlers = [
@@ -144,15 +156,16 @@ function registerEvents(client) {
         () => tickets.handleTicketInteraction(interaction, client),
         () => partnerships.handlePartnershipInteraction(interaction, client),
         () => announcements.handleAnnouncementInteraction(interaction, client),
-        () => verification.handleVerificationInteraction(interaction, client),
+        () => verification.handleVerificationInteraction(interaction),
         () => instagram.handleIGInteraction(interaction, client)
       ];
 
       for (const handler of handlers) {
         if (interaction.replied || interaction.deferred) return;
 
-        await handler();
+        const handled = await handler();
 
+        if (handled === true) return;
         if (interaction.replied || interaction.deferred) return;
       }
     });
