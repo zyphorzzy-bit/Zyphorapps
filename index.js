@@ -1,4 +1,3 @@
-
 const {
   Client,
   GatewayIntentBits,
@@ -73,7 +72,7 @@ function registerCommandInteractions() {
     try {
       await commands.handleInteraction(client, interaction);
     } catch (error) {
-      console.error("[ZYPhor] Erro no comando /config:", error);
+      console.error("[ZYPhor] Erro nas interações:", error);
     }
   });
 }
@@ -83,6 +82,67 @@ function registerSecuritySystems() {
   antiBot.registerAntiBot(client);
   antiRaid.registerAntiRaid(client);
   rewards.registerRewards(client);
+}
+
+function startRotatingStatus() {
+  if (typeof commands.updateBotStatus !== "function") {
+    console.error("[ZYPhor] Sistema de status não encontrado.");
+    return;
+  }
+
+  const global = client.data.global;
+
+  if (!global.status) {
+    global.status = {
+      enabled: true,
+      current: 0,
+      messages: [
+        "Use /config para configurar",
+        "Use z.help para ver os comandos",
+        "Protegendo sua comunidade",
+        "Melhorando seu servidor",
+        "Novidades chegando...",
+        "Diversão e segurança para todos",
+        "Seu servidor, suas regras",
+        "ZYPhor cuidando de tudo"
+      ]
+    };
+  }
+
+  if (!Array.isArray(global.status.messages)) {
+    global.status.messages = ["Melhorando seu servidor"];
+  }
+
+  if (global.status.messages.length === 0) {
+    global.status.messages.push("Melhorando seu servidor");
+  }
+
+  commands.updateBotStatus(client);
+
+  if (client.statusInterval) {
+    clearInterval(client.statusInterval);
+  }
+
+  client.statusInterval = setInterval(async () => {
+    try {
+      const status = client.data.global.status;
+
+      if (!status.enabled || !status.messages.length) return;
+
+      status.current =
+        (Number(status.current || 0) + 1) %
+        status.messages.length;
+
+      await commands.updateBotStatus(client);
+      await client.saveData();
+    } catch (error) {
+      console.error("[ZYPhor] Erro ao atualizar status:", error);
+    }
+  }, 60 * 1000);
+
+  if (client.statusInterval.unref) {
+    client.statusInterval.unref();
+  }
 }
 
 async function start() {
@@ -105,6 +165,8 @@ async function start() {
         console.error("[ZYPhor] Erro ao registrar /config:", error);
       }
 
+      startRotatingStatus();
+
       giveaway.startGiveawayScheduler(client);
 
       try {
@@ -112,6 +174,16 @@ async function start() {
       } catch (error) {
         console.error("[ZYPhor] Erro ao salvar dados:", error);
       }
+    });
+
+    client.on("guildCreate", async () => {
+      console.log(`[ZYPhor] Novo servidor. Total: ${client.guilds.cache.size}`);
+      await client.saveData().catch(() => {});
+    });
+
+    client.on("guildDelete", async () => {
+      console.log(`[ZYPhor] Saiu de um servidor. Total: ${client.guilds.cache.size}`);
+      await client.saveData().catch(() => {});
     });
 
     client.on("error", error => {
