@@ -1,12 +1,20 @@
 
 {
-  "global": {
-    "maintenance": false,
-    "blacklist": [],
-    "statusMode": "auto",
-    "statusText": "Melhorando seu servidor"
-  },
+  "version": 1,
+  "globalOwnerId": "1533306874513068093",
+  "prefix": "z.",
   "guilds": {},
-  "users": {},
-  "version": 5
+  "global": {
+    "blacklist": {},
+    "maintenance": false,
+    "status": {
+      "enabled": true,
+      "phrases": [
+        "Melhorando seu servidor",
+        "Protegendo sua comunidade",
+        "Cuidando do seu servidor",
+        "Use z.help"
+      ]
+    }
+  }
 }
