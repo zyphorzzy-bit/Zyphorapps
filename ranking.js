@@ -2,7 +2,7 @@
 const {
   ContainerBuilder,
   TextDisplayBuilder,
-  MessageFlags
+  MessageFlags:
 } = require("discord.js");
 
 const { saveData } = require("./config");
