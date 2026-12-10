@@ -1,4 +1,3 @@
-
 const ranking = require("./ranking");
 const welcome = require("./welcome");
 const logs = require("./logs");
@@ -48,8 +47,10 @@ function registerEvents(client) {
     if (message.author.bot) return;
 
     safeRun("mensagens", async () => {
-      client.data.statistics.totalMessages =
-        (client.data.statistics.totalMessages || 0) + 1;
+      if (client.data.statistics) {
+        client.data.statistics.totalMessages =
+          (client.data.statistics.totalMessages || 0) + 1;
+      }
 
       if (!message.guild) {
         await ai.handleAIDirectMessage(client, message);
@@ -59,10 +60,17 @@ function registerEvents(client) {
 
       await ranking.handleRankingMessage(client, message);
       await ai.handleAIMessage(client, message);
+
+      const prefix = client.data.global.prefix || "z.";
+      const content = message.content.trim();
+      const args = content.startsWith(prefix)
+        ? content.slice(prefix.length).trim().split(/\s+/).slice(1)
+        : [];
+
       await verification.handleVerificationMessage(
         client,
         message,
-        []
+        args
       );
 
       await instagram.handleIGMessage(message, client);
@@ -96,7 +104,7 @@ function registerEvents(client) {
   });
 
   client.on("voiceStateUpdate", (oldState, newState) => {
-    safeRun("ranking de voz", async () => {
+    safeRun("ranking e logs de voz", async () => {
       await ranking.handleVoiceStateUpdate(
         client,
         oldState,
