@@ -143,12 +143,6 @@ function registerEvents(client) {
     );
   });
 
-  client.on("roleUpdate", (oldRole, newRole) => {
-    safeRun("atualização de cargo", () =>
-      logs.logRoleUpdate(client, oldRole, newRole)
-    );
-  });
-
   client.on("channelDelete", channel => {
     safeRun("canal apagado", () =>
       logs.logChannelDelete(client, channel)
